@@ -22,7 +22,7 @@ WITH flips AS (
     WHERE previous = 1 AND made_sla = 0
 ),
 lag_days AS (
-    SELECT number, ROUND(JULIANDAY(closed_at) - JULIANDAY(resolved_at), 2) AS close_lag_days
+    SELECT number, ROUND(JULIANDAY(closed_at) - JULIANDAY(resolved_at) + 1e-9, 2) AS close_lag_days
     FROM incidents
     WHERE resolved_at IS NOT NULL
 )

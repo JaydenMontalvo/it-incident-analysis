@@ -40,10 +40,10 @@ SELECT
     measure,
     grouping,
     SUM(period = 'march')                                                     AS march_incidents,
-    ROUND(100.0 * AVG(CASE WHEN period = 'march' THEN resolve_hours <= 24 END), 1)
+    ROUND(100.0 * AVG(CASE WHEN period = 'march' THEN resolve_hours <= 24 END) + 1e-9, 1)
                                                                               AS march_within_24h_pct,
     SUM(period = 'may')                                                       AS may_incidents,
-    ROUND(100.0 * AVG(CASE WHEN period = 'may' THEN resolve_hours <= 24 END), 1)
+    ROUND(100.0 * AVG(CASE WHEN period = 'may' THEN resolve_hours <= 24 END) + 1e-9, 1)
                                                                               AS may_within_24h_pct
 FROM measures
 GROUP BY measure, grouping, sort_key

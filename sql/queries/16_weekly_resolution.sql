@@ -26,10 +26,10 @@ medians AS (
 SELECT
     s.week_end,
     COUNT(*)                                                             AS opened,
-    ROUND(m.median_hours, 1)                                             AS median_resolve_hours,
-    ROUND(100.0 * AVG(CASE WHEN s.resolve_hours IS NOT NULL THEN s.resolve_hours <= 24 END), 1)
+    ROUND(m.median_hours + 1e-9, 1)                                             AS median_resolve_hours,
+    ROUND(100.0 * AVG(CASE WHEN s.resolve_hours IS NOT NULL THEN s.resolve_hours <= 24 END) + 1e-9, 1)
                                                                          AS resolved_within_24h_pct,
-    ROUND(100.0 * AVG(s.made_sla), 1)                                    AS sla_met_pct
+    ROUND(100.0 * AVG(s.made_sla) + 1e-9, 1)                                    AS sla_met_pct
 FROM scoped AS s
 JOIN medians AS m USING (week_end)
 GROUP BY s.week_end

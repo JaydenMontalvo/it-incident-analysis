@@ -6,7 +6,7 @@ WITH opened AS (
     SELECT
         STRFTIME('%Y-%m', opened_at)          AS month,
         COUNT(*)                              AS opened,
-        ROUND(100.0 * AVG(made_sla), 1)       AS sla_met_pct
+        ROUND(100.0 * AVG(made_sla) + 1e-9, 1)       AS sla_met_pct
     FROM incidents
     GROUP BY month
 ),
@@ -39,7 +39,7 @@ SELECT
     o.opened,
     COALESCE(r.resolved, 0)      AS resolved,
     o.sla_met_pct,
-    ROUND(m.median_hours, 1)     AS median_resolve_hours
+    ROUND(m.median_hours + 1e-9, 1)     AS median_resolve_hours
 FROM opened AS o
 LEFT JOIN resolved AS r USING (month)
 LEFT JOIN medians  AS m USING (month)

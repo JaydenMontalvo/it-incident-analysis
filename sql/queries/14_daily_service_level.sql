@@ -11,9 +11,9 @@ WITH opened AS (
     SELECT
         DATE(opened_at)                                  AS day,
         COUNT(*)                                         AS opened,
-        ROUND(100.0 * AVG(CASE WHEN resolve_hours IS NOT NULL THEN resolve_hours <= 24 END), 1)
+        ROUND(100.0 * AVG(CASE WHEN resolve_hours IS NOT NULL THEN resolve_hours <= 24 END) + 1e-9, 1)
                                                          AS resolved_within_24h_pct,
-        ROUND(100.0 * AVG(made_sla), 1)                  AS sla_met_pct
+        ROUND(100.0 * AVG(made_sla) + 1e-9, 1)                  AS sla_met_pct
     FROM incidents
     WHERE opened_at >= '2016-03-01' AND opened_at < '2016-06-01'
     GROUP BY day

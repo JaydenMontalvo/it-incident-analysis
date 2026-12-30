@@ -24,15 +24,15 @@ times AS (
 SELECT
     i.priority,
     COUNT(*)                                             AS incidents,
-    ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1)   AS share_pct,
+    ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER () + 1e-9, 1)   AS share_pct,
     SUM(i.made_sla)                                      AS sla_met,
-    ROUND(100.0 * AVG(i.made_sla), 1)                    AS sla_met_pct,
-    ROUND(100.0 * AVG(CASE WHEN i.resolve_hours IS NOT NULL THEN i.resolve_hours <= 4 END), 1)
+    ROUND(100.0 * AVG(i.made_sla) + 1e-9, 1)                    AS sla_met_pct,
+    ROUND(100.0 * AVG(CASE WHEN i.resolve_hours IS NOT NULL THEN i.resolve_hours <= 4 END) + 1e-9, 1)
                                                          AS resolved_within_4h_pct,
-    ROUND(100.0 * AVG(CASE WHEN i.resolve_hours IS NOT NULL THEN i.resolve_hours <= 24 END), 1)
+    ROUND(100.0 * AVG(CASE WHEN i.resolve_hours IS NOT NULL THEN i.resolve_hours <= 24 END) + 1e-9, 1)
                                                          AS resolved_within_24h_pct,
-    ROUND(t.median_hours, 1)                             AS median_resolve_hours,
-    ROUND(t.p90_hours, 1)                                AS p90_resolve_hours
+    ROUND(t.median_hours + 1e-9, 1)                             AS median_resolve_hours,
+    ROUND(t.p90_hours + 1e-9, 1)                                AS p90_resolve_hours
 FROM incidents AS i
 JOIN times AS t USING (priority)
 GROUP BY i.priority

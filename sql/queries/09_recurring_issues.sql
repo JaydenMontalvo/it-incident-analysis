@@ -52,13 +52,13 @@ SELECT
     MAX(l.specific_symptom)                         AS specific_symptom,
     COUNT(*)                                        AS incidents,
     SUM(l.problem_id IS NOT NULL)                   AS problem_linked,
-    ROUND(100.0 * AVG(l.problem_id IS NOT NULL), 1) AS problem_linked_pct,
-    ROUND(m.median_hours, 1)                        AS median_resolve_hours,
-    ROUND(100.0 * AVG(CASE WHEN l.resolve_hours IS NOT NULL THEN l.resolve_hours <= 24 END), 1)
+    ROUND(100.0 * AVG(l.problem_id IS NOT NULL) + 1e-9, 1) AS problem_linked_pct,
+    ROUND(m.median_hours + 1e-9, 1)                        AS median_resolve_hours,
+    ROUND(100.0 * AVG(CASE WHEN l.resolve_hours IS NOT NULL THEN l.resolve_hours <= 24 END) + 1e-9, 1)
                                                     AS resolved_within_24h_pct,
     -- Total hours callers spent waiting on this issue, to rank by cost not count.
-    ROUND(SUM(l.resolve_hours))                     AS total_resolve_hours,
-    ROUND(JULIANDAY(MAX(l.opened_at)) - JULIANDAY(MIN(l.opened_at)))
+    ROUND(SUM(l.resolve_hours) + 1e-9)                     AS total_resolve_hours,
+    ROUND(JULIANDAY(MAX(l.opened_at)) - JULIANDAY(MIN(l.opened_at)) + 1e-9)
                                                     AS opened_span_days
 FROM labelled AS l
 LEFT JOIN medians AS m
