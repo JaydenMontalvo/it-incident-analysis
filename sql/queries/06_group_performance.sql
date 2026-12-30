@@ -1,4 +1,4 @@
--- Resolver groups that closed at least 200 incidents, with their workload and
+-- Resolver groups that held at least 200 incidents at closure, with their workload and
 -- service level. Small groups are left out because a percentage of a handful
 -- of tickets says little.
 

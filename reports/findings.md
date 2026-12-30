@@ -8,20 +8,59 @@ Repository, CC BY 4.0), opened between 29 February 2016 and 16 February 2017.
 ## Summary
 
 Most incidents are handled quickly: the median is resolved in 22.1 hours, and the 54% that
-are never reassigned have a median of 0.7 hours. The service level is lost in three
-places.
+are never reassigned have a median of 0.7 hours. Four things stand out.
 
-1. **High-priority incidents almost never meet their SLA.** 7 of 678 Critical and High
-   incidents did.
-2. **Reassigned incidents and incidents waiting on the caller account for 80% of all SLA
+1. **The headline SLA figure is not one steady rate.** Overall 63.4% of incidents met SLA,
+   but attainment was about 4% a day for ten days in March and jumped overnight. From
+   28 March onward it was 76.3%. I treat the March weeks as an anomaly to be explained
+   and re-check every other finding without them.
+2. **High-priority incidents almost never meet their SLA**, in either period. 7 of 678
+   Critical and High incidents did.
+3. **Reassigned incidents and incidents waiting on the caller account for 80% of all SLA
    misses** while making up 53% of the volume.
-3. **The same issues are fixed again and again without root-cause work.** Only 1.5% of
-   incidents are linked to a problem record.
+4. **Root-cause work is rare.** Only 1.5% are linked to a problem record, and six in ten
+   incidents have no usable symptom recorded to analyse.
 
 The data cannot show cause, only association, and the SLA targets themselves are not in
 the extract. Each finding below says what was measured and what I would check next.
 
-## 1. Service level falls as priority rises
+## 1. The SLA figure hides a step change in March
+
+SLA attainment by the day an incident was opened:
+
+| Opened | Incidents | Met SLA |
+|---|---:|---:|
+| 2016-03-14 | 459 | 3.9% |
+| 2016-03-15 | 382 | 5.2% |
+| 2016-03-16 | 372 | 54.0% |
+| 2016-03-17 | 334 | 55.4% |
+
+From 6 to 15 March the daily rate never rose above 5.2%, then it moved to 54.0% from one
+day to the next. Service desks do not improve tenfold overnight. A change in how the SLA
+flag was configured or recorded is the likelier explanation, though a major outage that
+ended on 15 March would look similar.
+
+Splitting the extract at 28 March, once the rate had settled:
+
+| Period | Incidents | Missed SLA |
+|---|---:|---:|
+| Early: opened before 28 March | 7,592 | 65.6% |
+| Stable: opened 28 March to 31 May | 17,052 | 23.7% |
+
+The early period is 30.5% of incidents but 54.6% of all missed SLAs. Anyone quoting the
+overall 63.4% is mostly describing four unusual weeks.
+
+**Next step.** Ask the ServiceNow administrator what changed on 16 March 2016. Until
+that is known, 76.3% (the stable period) is the better estimate of normal service.
+
+**How the rest of this report handles it.** Counts and resolution times use all
+incidents. Every SLA comparison below was repeated on the stable period alone, and the
+stable figures are shown next to the overall ones. None of the conclusions changes.
+
+Queries: [`14_daily_service_level.sql`](../sql/queries/14_daily_service_level.sql),
+[`15_stable_period_check.sql`](../sql/queries/15_stable_period_check.sql).
+
+## 2. Service level falls as priority rises
 
 | Priority | Incidents | Met SLA | Median resolve time |
 |---|---:|---:|---:|
@@ -30,28 +69,33 @@ the extract. Each finding below says what was measured and what I would check ne
 | 3 - Moderate | 23,466 | 15,145 (64.5%) | 21.6 h |
 | 4 - Low | 774 | 651 (84.1%) | 5.0 h |
 
-Overall 63.4% of incidents met SLA. Critical incidents take almost four times as long as
-Moderate ones at the median, which is the opposite of what priority is for.
+Critical incidents take almost four times as long as Moderate ones at the median, which
+is the opposite of what priority is for. This is not the March anomaly: in the stable
+period Critical and High still miss 98.4% and 99.3% of the time, while Moderate misses
+22.1% and Low 3.6%.
 
 **Read with care.** High-priority targets are tighter, so some gap is expected, and 368
-incidents were re-prioritised after logging. Neither explains 99% missing.
+incidents were re-prioritised after logging. Neither explains 99% missing. A flag that is
+almost always "missed" for two priorities may also mean their SLA definitions are
+misconfigured.
 
 **Next step.** Pull the SLA definitions for priorities 1 and 2. Either the targets are
 unachievable as written, or these incidents are not being routed and staffed differently
 from routine ones. Query: [`02_sla_by_priority.sql`](../sql/queries/02_sla_by_priority.sql).
 
-## 2. Reassignment and waiting on the caller
+## 3. Reassignment and waiting on the caller
 
-| Times reassigned | Share of incidents | Median resolve time | Missed SLA |
-|---|---:|---:|---:|
-| 0 | 54.4% | 0.7 h | 21.6% |
-| 1 | 25.0% | 42.1 h | 42.9% |
-| 2 | 9.2% | 103.0 h | 60.1% |
-| 3 or more | 11.4% | 191.8 h | 75.0% |
+| Times reassigned | Share of incidents | Median resolve time | Missed SLA | Missed SLA, stable period |
+|---|---:|---:|---:|---:|
+| 0 | 54.4% | 0.7 h | 21.6% | 12.2% |
+| 1 | 25.0% | 42.1 h | 42.9% | 28.6% |
+| 2 | 9.2% | 103.0 h | 60.1% | 49.3% |
+| 3 or more | 11.4% | 191.8 h | 75.0% | 63.5% |
 
-Each extra handover goes with a large jump in resolution time. Separately, the 22.0% of
-incidents that were ever put in "Awaiting User Info" have a median of 175.6 hours against
-3.1 hours for the rest, and 70.7% of them miss SLA.
+Each extra handover goes with a large jump in resolution time and in missed SLAs, and the
+pattern is just as clear in the stable period. Separately, the 22.0% of incidents that
+were ever put in "Awaiting User Info" have a median of 175.6 hours against 3.1 hours for
+the rest, and 70.7% of them miss SLA (58.8% against 16.2% in the stable period).
 
 Putting the two together, every incident falls into one of four paths:
 
@@ -82,7 +126,7 @@ Queries: [`05_reassignment_cost.sql`](../sql/queries/05_reassignment_cost.sql),
 [`10_waiting_on_user.sql`](../sql/queries/10_waiting_on_user.sql),
 [`13_sla_miss_breakdown.sql`](../sql/queries/13_sla_miss_breakdown.sql).
 
-## 3. A few categories carry most of the work, and one carries the delay
+## 4. A few categories carry most of the work, and one carries the delay
 
 Four of 52 categories account for 48.2% of incidents, and eleven account for 79.2%.
 
@@ -99,35 +143,50 @@ an hour. Category 46 is fourth by volume and misses SLA more than half the time:
 
 Query: [`04_category_pareto.sql`](../sql/queries/04_category_pareto.sql).
 
-## 4. Recurring issues are not reaching problem management
+## 5. Repeat issues are fixed one ticket at a time
 
-Grouping by category and symptom shows the same issues logged hundreds of times. Ranked
-by total hours open, not by count:
+Across all incidents, 1.5% are linked to a problem record. Grouping by category and
+symptom shows two different kinds of repetition.
 
-| Issue | Incidents | Linked to a problem record | Median resolve time | Total hours open |
+**Quick, specific, and never investigated.** Where a real symptom is recorded, the most
+frequent issues are fast fixes with almost no root-cause records:
+
+| Issue | Incidents | Linked to a problem record | Median resolve time |
+|---|---:|---:|---:|
+| Category 42, Symptom 534 | 1,597 | 0 (0.0%) | 0.2 h |
+| Category 26, Symptom 116 | 398 | 1 (0.3%) | 1.0 h |
+| Category 35, Symptom 506 | 354 | 0 (0.0%) | 0.2 h |
+| Category 42, Symptom 532 | 344 | 1 (0.3%) | 18.2 h |
+
+One issue was logged 1,597 times and resolved in about twelve minutes each time. That is
+the profile of a request that could be automated or moved to self-service.
+
+**Slow, and impossible to analyse.** Ranked by total hours open, the costliest groups all
+carry the same catch-all symptom code, which appears on 37.1% of incidents across dozens
+of categories:
+
+| Category (symptom not specified) | Incidents | Linked to a problem record | Median resolve time | Total hours open |
 |---|---:|---:|---:|---:|
-| Category 34, Symptom 491 | 218 | 0 (0.0%) | 910.2 h | 330,738 |
-| Category 46, Symptom 491 | 1,016 | 30 (3.0%) | 28.0 h | 226,066 |
-| Category 53, Symptom 491 | 1,270 | 3 (0.2%) | 18.4 h | 144,478 |
-| Category 42, Symptom 491 | 718 | 17 (2.4%) | 6.4 h | 121,681 |
-| Category 26, Symptom 491 | 1,265 | 3 (0.2%) | 3.0 h | 103,875 |
+| Category 34 | 218 | 0 (0.0%) | 910.2 h | 330,738 |
+| Category 46 | 1,016 | 30 (3.0%) | 28.0 h | 226,066 |
+| Category 53 | 1,270 | 3 (0.2%) | 18.4 h | 144,478 |
+| Category 42 | 718 | 17 (2.4%) | 6.4 h | 121,681 |
 
-Across all incidents, 1.5% are linked to a problem record. Ranking by hours changes the
-picture: Category 34 is only 218 incidents, but its median is 910 hours (38 days), 68.8%
-miss SLA, and none has a problem record. A count-based top ten would never show it.
+Ranking by hours and not by count surfaces Category 34: only 218 incidents, but a median
+of 910 hours (38 days), and none has a problem record. Because the symptom is not coded,
+the data cannot say whether these are one fault or many.
 
-**Next step.** Open problem records for the top three issues and sample 20 incidents from
-each to find the common cause. Query:
-[`09_recurring_issues.sql`](../sql/queries/09_recurring_issues.sql).
+**Next steps.** Automate or publish a self-service fix for Category 42, Symptom 534. For
+Category 34, sample 20 incidents by hand to find what they share, since the log cannot
+tell us. Query: [`09_recurring_issues.sql`](../sql/queries/09_recurring_issues.sql).
 
-## 5. The service desk runs on one team, by phone, in office hours
+## 6. The service desk runs on one team, by phone, in office hours
 
 - **One group does the first-line work.** Group 70 resolved 9,444 incidents (37.9%) with a
   median of 0.3 hours. Specialist groups are far slower; Group 10 has a median of 402.4
   hours across 343 incidents and misses SLA on 74.9%.
-- **Phone is 99.1% of contacts.** Self-service is 0.6% (158 incidents). The fast,
-  high-volume categories above are the natural candidates for self-service or a
-  knowledge-base article; only 14.3% of incidents used one.
+- **Phone is 99.1% of contacts.** Self-service is 0.6% (158 incidents). Only 14.3% of
+  incidents used a knowledge-base article.
 - **Demand is concentrated.** 82.7% of incidents arrive on weekdays between 08:00 and
   18:00, peaking on Monday at 09:00 (814 incidents in that hour across the period).
   Weekends are 4.8%.
@@ -140,12 +199,12 @@ Queries: [`06_group_performance.sql`](../sql/queries/06_group_performance.sql),
 [`08_arrival_heatmap.sql`](../sql/queries/08_arrival_heatmap.sql),
 [`07_weekly_backlog.sql`](../sql/queries/07_weekly_backlog.sql).
 
-## 6. Data quality limits what can be concluded
+## 7. Data quality limits what can be concluded
 
 | Check | Incidents affected | Consequence |
 |---|---:|---|
 | No configuration item recorded | 24,864 (99.8%) | Cannot analyse by affected system |
-| Symptom is the catch-all "Symptom 491" | 9,256 (37.1%) | Recurring-issue analysis is coarse |
+| Symptom is the catch-all code | 9,256 (37.1%) | Recurring-issue analysis is coarse |
 | No symptom recorded | 5,839 (23.4%) | Left out of recurring-issue analysis |
 | No assignment group | 2,157 (8.7%) | Left out of group comparison |
 | No resolution time | 1,556 (6.2%) | Left out of resolution-time figures |
@@ -165,21 +224,22 @@ Query: [`11_data_quality.sql`](../sql/queries/11_data_quality.sql).
 
 ## Recommendations, in order of expected return
 
-1. **Review the Critical and High SLA targets and the escalation path.** 671 of 678 missed.
-2. **Cut handovers at intake.** Route by category to the resolving group; investigate
+1. **Find out what changed on 16 March 2016** before using any SLA figure for a decision.
+2. **Review the Critical and High SLA targets and the escalation path.** 671 of 678 missed.
+3. **Cut handovers at intake.** Route by category to the resolving group; investigate
    Group 20's 91.7% pass-on rate.
-3. **Manage "Awaiting User Info".** Confirm the SLA clock rule, then add reminders and
+4. **Manage "Awaiting User Info".** Confirm the SLA clock rule, then add reminders and
    auto-closure.
-4. **Open problem records for the top recurring issues,** starting with Category 34
-   (longest-running) and Category 46 (most misses).
-5. **Make symptom and configuration item mandatory at logging,** and retire the catch-all
+5. **Automate the fast repeat requests,** starting with Category 42, Symptom 534, and
+   investigate the long-running Category 34 incidents by hand.
+6. **Make symptom and configuration item mandatory at logging,** and retire the catch-all
    symptom.
-6. **Offer self-service for the fast, high-volume categories.**
 
 ## What this analysis cannot say
 
 - Whether reassignment or waiting *causes* the delay. The data shows they go together.
-- What the SLA targets are. `made_sla` is the source system's own flag.
+- What the SLA targets are, or why the flag behaved differently in early March.
+  `made_sla` is the source system's own flag.
 - What the categories mean. Labels were anonymised by the publisher.
 - Anything about customer satisfaction or cost per ticket, which need data this log does
   not contain.
