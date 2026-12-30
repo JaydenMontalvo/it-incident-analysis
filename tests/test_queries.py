@@ -85,7 +85,7 @@ def test_weekly_backlog_counts_arrivals_resolutions_and_open_incidents(results_f
         incident("INC1", "2016-03-07 09:00", 2),  # opened and resolved in week 1
         incident("INC2", "2016-03-11 09:00", 24 * 5),  # opened week 1, resolved week 2
         incident("INC3", "2016-03-13 23:30", 1),  # opened late Sunday, resolved Monday
-        incident("INC4", "2016-03-15 09:00", 1),  # week 2
+        incident("INC4", "2016-03-14 00:00", 1),  # exactly midnight Monday: week 2
     )["weekly_backlog"]
     assert [(r["week_end"], r["opened"], r["resolved"], r["open_at_week_end"]) for r in rows] == [
         ("2016-03-13", 3, 1, 2),
