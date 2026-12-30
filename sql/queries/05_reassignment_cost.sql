@@ -35,6 +35,8 @@ SELECT
     ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1)   AS share_pct,
     ROUND(t.median_hours, 1)                             AS median_resolve_hours,
     ROUND(t.p90_hours, 1)                                AS p90_resolve_hours,
+    ROUND(100.0 * AVG(CASE WHEN b.resolve_hours IS NOT NULL THEN b.resolve_hours <= 24 END), 1)
+                                                         AS resolved_within_24h_pct,
     ROUND(100.0 * AVG(1 - b.made_sla), 1)                AS sla_missed_pct,
     SUM(1 - b.made_sla)                                  AS sla_missed
 FROM bucketed AS b

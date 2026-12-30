@@ -1,5 +1,0 @@
-handling,waiting,incidents,share_of_incidents_pct,sla_missed,sla_missed_pct,share_of_misses_pct
-Reassigned,No wait on caller,7699,30.9,3431,44.6,37.6
-Reassigned,Waited on caller,3670,14.7,2756,75.1,30.2
-Not reassigned,No wait on caller,11748,47.1,1815,15.4,19.9
-Not reassigned,Waited on caller,1801,7.2,1113,61.8,12.2

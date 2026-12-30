@@ -1,3 +1,3 @@
-path,incidents,share_pct,median_resolve_hours,sla_missed_pct
-Never waited on caller,19447,78.0,3.1,27.0
-Waited on caller,5471,22.0,175.6,70.7
+path,incidents,share_pct,median_resolve_hours,resolved_within_24h_pct,sla_missed_pct
+Never waited on caller,19447,78.0,3.1,64.1,27.0
+Waited on caller,5471,22.0,175.6,11.1,70.7

@@ -56,9 +56,6 @@ def clean_row(raw: dict[str, str]) -> dict[str, object]:
     # Five events carry the state '-100', which is not a real state.
     if row["incident_state"] not in KNOWN_STATES:
         row["incident_state"] = None
-    # A few events have a closure code typed into the vendor field.
-    if isinstance(row["vendor"], str) and row["vendor"].startswith("code"):
-        row["vendor"] = None
     return row
 
 

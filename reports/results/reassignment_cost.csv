@@ -1,5 +1,5 @@
-reassignments,incidents,share_pct,median_resolve_hours,p90_resolve_hours,sla_missed_pct,sla_missed
-0,13549,54.4,0.7,207.6,21.6,2928
-1,6238,25.0,42.1,355.6,42.9,2678
-2,2283,9.2,103.0,608.6,60.1,1373
-3 or more,2848,11.4,191.8,821.2,75.0,2136
+reassignments,incidents,share_pct,median_resolve_hours,p90_resolve_hours,resolved_within_24h_pct,sla_missed_pct,sla_missed
+0,13549,54.4,0.7,207.6,73.1,21.6,2928
+1,6238,25.0,42.1,355.6,41.5,42.9,2678
+2,2283,9.2,103.0,608.6,21.5,60.1,1373
+3 or more,2848,11.4,191.8,821.2,7.9,75.0,2136

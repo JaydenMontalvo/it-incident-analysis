@@ -1,0 +1,5 @@
+handling,waiting,incidents,share_of_incidents_pct,resolved_within_24h_pct,slow_incidents,share_of_slow_pct
+Reassigned,No wait on caller,7690,32.9,39.5,4655,41.2
+Reassigned,Waited on caller,3669,15.7,7.2,3403,30.1
+Not reassigned,No wait on caller,10202,43.7,82.6,1773,15.7
+Not reassigned,Waited on caller,1801,7.7,19.0,1459,12.9

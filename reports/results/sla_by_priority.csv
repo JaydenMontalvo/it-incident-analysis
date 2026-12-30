@@ -1,5 +1,5 @@
-priority,incidents,share_pct,sla_met,sla_met_pct,median_resolve_hours,p90_resolve_hours
-1 - Critical,270,1.1,5,1.9,80.2,616.4
-2 - High,408,1.6,2,0.5,38.2,381.6
-3 - Moderate,23466,94.2,15145,64.5,21.6,374.6
-4 - Low,774,3.1,651,84.1,5.0,503.1
+priority,incidents,share_pct,sla_met,sla_met_pct,resolved_within_4h_pct,resolved_within_24h_pct,median_resolve_hours,p90_resolve_hours
+1 - Critical,270,1.1,5,1.9,14.4,30.0,80.2,616.4
+2 - High,408,1.6,2,0.5,20.3,41.9,38.2,381.6
+3 - Moderate,23466,94.2,15145,64.5,41.1,52.0,21.6,374.6
+4 - Low,774,3.1,651,84.1,48.5,55.5,5.0,503.1

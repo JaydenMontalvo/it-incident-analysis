@@ -26,6 +26,8 @@ SELECT
     ROUND(p.median_hours, 1)                                      AS median_resolve_hours,
     ROUND(p.p90_hours, 1)                                         AS p90_resolve_hours,
     ROUND(p.mean_hours, 1)                                        AS mean_resolve_hours,
+    ROUND(100.0 * AVG(CASE WHEN i.resolve_hours IS NOT NULL THEN i.resolve_hours <= 24 END), 1)
+                                                                  AS resolved_within_24h_pct,
     ROUND(100.0 * AVG(i.made_sla), 1)                             AS sla_met_pct,
     ROUND(100.0 * AVG(i.reopen_count > 0), 1)                     AS reopened_pct,
     ROUND(100.0 * AVG(i.reassignment_count >= 1), 1)              AS reassigned_pct,

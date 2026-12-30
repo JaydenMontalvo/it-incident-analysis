@@ -1,5 +1,8 @@
--- Does the service desk meet its targets where it matters most?
--- SLA attainment and resolution time for each priority level.
+-- Does the service desk respond faster where it matters most?
+-- Resolution speed and the system's SLA flag for each priority level. The share
+-- resolved within 4 and 24 hours is taken over incidents that have a resolution
+-- time, and does not depend on the SLA flag (see 15_sla_flag_check.sql for why
+-- that flag cannot be read as a measure of resolution speed).
 
 WITH ranked AS (
     SELECT
@@ -24,6 +27,10 @@ SELECT
     ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1)   AS share_pct,
     SUM(i.made_sla)                                      AS sla_met,
     ROUND(100.0 * AVG(i.made_sla), 1)                    AS sla_met_pct,
+    ROUND(100.0 * AVG(CASE WHEN i.resolve_hours IS NOT NULL THEN i.resolve_hours <= 4 END), 1)
+                                                         AS resolved_within_4h_pct,
+    ROUND(100.0 * AVG(CASE WHEN i.resolve_hours IS NOT NULL THEN i.resolve_hours <= 24 END), 1)
+                                                         AS resolved_within_24h_pct,
     ROUND(t.median_hours, 1)                             AS median_resolve_hours,
     ROUND(t.p90_hours, 1)                                AS p90_resolve_hours
 FROM incidents AS i

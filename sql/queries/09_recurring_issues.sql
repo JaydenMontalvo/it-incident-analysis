@@ -1,24 +1,17 @@
--- Recurring issues: the same symptom in the same category, logged at least 50
+-- Repeat issues: the same symptom in the same category, logged at least 50
 -- times. problem_linked shows how many of those incidents were ever tied to a
 -- problem record. A frequent issue with almost none linked is being fixed one
--- ticket at a time and is a candidate for root-cause work.
+-- ticket at a time.
 --
--- catch_all_symptom marks the single most common symptom code in the data. It
--- is on more than a third of all incidents across dozens of categories, so it
--- behaves like "other / not specified" and a row carrying it is a category
--- with no real symptom, not one repeating fault.
+-- specific_symptom is 0 for two kinds of row that are not one identifiable
+-- issue: incidents with no symptom recorded, shown as '(not recorded)', and the
+-- single most common symptom code, which sits on more than a third of all
+-- incidents across dozens of categories and behaves like "other".
+--
+-- opened_span_days is the time between the first and last such incident. A
+-- large group opened within a few days is one event, not a recurring issue.
 
-WITH ranked AS (
-    SELECT
-        category,
-        symptom,
-        resolve_hours,
-        ROW_NUMBER() OVER (PARTITION BY category, symptom ORDER BY resolve_hours) AS rn,
-        COUNT(*) OVER (PARTITION BY category, symptom)                            AS n
-    FROM incidents
-    WHERE resolve_hours IS NOT NULL AND category IS NOT NULL AND symptom IS NOT NULL
-),
-most_common AS (
+WITH most_common AS (
     SELECT symptom
     FROM incidents
     WHERE symptom IS NOT NULL
@@ -26,29 +19,50 @@ most_common AS (
     ORDER BY COUNT(*) DESC
     LIMIT 1
 ),
+labelled AS (
+    SELECT
+        i.*,
+        COALESCE(i.symptom, '(not recorded)') AS symptom_label,
+        i.symptom IS NOT NULL
+            AND i.symptom <> (SELECT symptom FROM most_common) AS specific_symptom
+    FROM incidents AS i
+    WHERE i.category IS NOT NULL
+),
+ranked AS (
+    SELECT
+        category,
+        symptom_label,
+        resolve_hours,
+        ROW_NUMBER() OVER (PARTITION BY category, symptom_label ORDER BY resolve_hours) AS rn,
+        COUNT(*) OVER (PARTITION BY category, symptom_label)                            AS n
+    FROM labelled
+    WHERE resolve_hours IS NOT NULL
+),
 medians AS (
     SELECT
         category,
-        symptom,
+        symptom_label,
         AVG(resolve_hours) FILTER (WHERE rn IN ((n + 1) / 2, (n + 2) / 2)) AS median_hours
     FROM ranked
-    GROUP BY category, symptom
+    GROUP BY category, symptom_label
 )
 SELECT
-    i.category,
-    i.symptom,
-    i.symptom = (SELECT symptom FROM most_common)  AS catch_all_symptom,
-    COUNT(*)                                       AS incidents,
-    SUM(i.problem_id IS NOT NULL)                  AS problem_linked,
-    ROUND(100.0 * AVG(i.problem_id IS NOT NULL), 1) AS problem_linked_pct,
-    ROUND(100.0 * AVG(1 - i.made_sla), 1)          AS sla_missed_pct,
-    ROUND(m.median_hours, 1)                       AS median_resolve_hours,
+    l.category,
+    l.symptom_label                                 AS symptom,
+    MAX(l.specific_symptom)                         AS specific_symptom,
+    COUNT(*)                                        AS incidents,
+    SUM(l.problem_id IS NOT NULL)                   AS problem_linked,
+    ROUND(100.0 * AVG(l.problem_id IS NOT NULL), 1) AS problem_linked_pct,
+    ROUND(m.median_hours, 1)                        AS median_resolve_hours,
+    ROUND(100.0 * AVG(CASE WHEN l.resolve_hours IS NOT NULL THEN l.resolve_hours <= 24 END), 1)
+                                                    AS resolved_within_24h_pct,
     -- Total hours callers spent waiting on this issue, to rank by cost not count.
-    ROUND(SUM(i.resolve_hours))                    AS total_resolve_hours
-FROM incidents AS i
+    ROUND(SUM(l.resolve_hours))                     AS total_resolve_hours,
+    ROUND(JULIANDAY(MAX(l.opened_at)) - JULIANDAY(MIN(l.opened_at)))
+                                                    AS opened_span_days
+FROM labelled AS l
 LEFT JOIN medians AS m
-    ON m.category = i.category AND m.symptom = i.symptom
-WHERE i.category IS NOT NULL AND i.symptom IS NOT NULL
-GROUP BY i.category, i.symptom
+    ON m.category = l.category AND m.symptom_label = l.symptom_label
+GROUP BY l.category, l.symptom_label
 HAVING COUNT(*) >= 50
 ORDER BY incidents DESC;

@@ -31,8 +31,8 @@ def test_clean_row_types_and_missing_values():
 
 def test_clean_row_drops_known_logging_artefacts():
     assert clean_row({**RAW, "incident_state": "-100"})["incident_state"] is None
-    assert clean_row({**RAW, "vendor": "code 8s"})["vendor"] is None
-    assert clean_row({**RAW, "vendor": "Vendor 1"})["vendor"] == "Vendor 1"
+    # An odd-looking value that is real data is kept as it is.
+    assert clean_row({**RAW, "vendor": "code 8s"})["vendor"] == "code 8s"
 
 
 def test_clean_row_rejects_a_bad_boolean():

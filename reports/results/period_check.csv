@@ -1,0 +1,12 @@
+measure,grouping,march_incidents,march_within_24h_pct,may_incidents,may_within_24h_pct
+Overall,All incidents,8221,34.6,7192,63.6
+Priority,1 - Critical,88,20.5,83,31.3
+Priority,2 - High,140,30.7,117,53.8
+Priority,3 - Moderate,7677,34.7,6788,63.5
+Priority,4 - Low,316,37.0,204,83.3
+Times reassigned,0,3199,59.5,4311,79.7
+Times reassigned,1,2573,28.3,1650,54.5
+Times reassigned,2,1018,15.0,619,25.5
+Times reassigned,3 or more,1431,4.1,612,12.7
+Waited on caller,No,5516,47.9,5977,73.0
+Waited on caller,Yes,2705,7.4,1215,17.0

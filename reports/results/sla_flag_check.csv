@@ -1,0 +1,9 @@
+step,check_name,incidents,matching,note
+1,Flag turns to missed on the closing update,9115,9113,Of all incidents flagged as missed
+2,Closed 5 days after resolution (within 0.1 of a day),23362,20120,Of incidents with a resolution time: closure is automatic
+3,"Moderate: flag equals ""open to close took over 9 days""",23466,22976,A 9-day open-to-close rule reproduces the flag for Moderate priority
+4,Closed on 10 to 23 March 2016 (14 days),5848,78,Of incidents closed in March: closures all but stop
+5,Closed on 24 March 2016 (one day),5848,3114,Of incidents closed in March: the backlog of closures is cleared at once
+6,"Resolved within 1 hour but flagged missed, opened before 16 March",517,318,Fast resolutions caught by the closure gap
+7,"Resolved within 1 hour but flagged missed, opened 16 March or later",7013,94,The same check outside the closure gap
+8,"Critical or High, resolved within 4 hours, flagged missed",122,117,"With a 5-day automatic close, short targets cannot be met on open-to-close time"

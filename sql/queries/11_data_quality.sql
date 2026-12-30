@@ -33,6 +33,10 @@ SELECT 'Opened outside March to May 2016', COUNT(*),
        'The extract is dense for 13 weeks and sparse afterwards, so months cannot be compared'
 FROM incidents WHERE opened_at < '2016-03-01' OR opened_at >= '2016-06-01'
 UNION ALL
+SELECT 'Incident number below INC0000100', COUNT(*),
+       'Numbering starts near zero on the first day, so the log begins at system go-live'
+FROM incidents WHERE number < 'INC0000100'
+UNION ALL
 SELECT 'Not closed', COUNT(*), 'Incidents whose final state is not closed'
 FROM incidents WHERE closed_at IS NULL
 UNION ALL

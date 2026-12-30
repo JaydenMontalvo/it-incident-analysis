@@ -1,5 +1,9 @@
 -- One row per incident, built from the event log.
 --
+-- Events are ordered by the update counter, then by timestamp. A handful of
+-- incidents have one row whose timestamp is out of sequence, and the counter is
+-- the more reliable order.
+--
 -- The final event carries the outcome (who resolved it, final counts, SLA flag).
 -- The first event carries how the incident was logged at intake. Comparing the two
 -- shows which incidents were re-prioritised or re-categorised along the way.
@@ -11,10 +15,10 @@ WITH ordered AS (
     SELECT
         e.*,
         ROW_NUMBER() OVER (
-            PARTITION BY number ORDER BY sys_updated_at, sys_mod_count
+            PARTITION BY number ORDER BY sys_mod_count, sys_updated_at
         ) AS seq_first,
         ROW_NUMBER() OVER (
-            PARTITION BY number ORDER BY sys_updated_at DESC, sys_mod_count DESC
+            PARTITION BY number ORDER BY sys_mod_count DESC, sys_updated_at DESC
         ) AS seq_last,
         COUNT(*) OVER (PARTITION BY number) AS event_count
     FROM incident_events AS e
