@@ -29,6 +29,10 @@ SELECT 'No configuration item', COUNT(*),
        'cmdb_ci almost never filled in, so analysis by affected system is not possible'
 FROM incidents WHERE cmdb_ci IS NULL
 UNION ALL
+SELECT 'Opened outside March to May 2016', COUNT(*),
+       'The extract is dense for 13 weeks and sparse afterwards, so months cannot be compared'
+FROM incidents WHERE opened_at < '2016-03-01' OR opened_at >= '2016-06-01'
+UNION ALL
 SELECT 'Not closed', COUNT(*), 'Incidents whose final state is not closed'
 FROM incidents WHERE closed_at IS NULL
 UNION ALL

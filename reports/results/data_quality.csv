@@ -8,6 +8,7 @@ No assignment group,2157,Left out of the group comparison
 No symptom,5839,Left out of the recurring-issue analysis
 No category,7,Left out of the category Pareto
 No configuration item,24864,"cmdb_ci almost never filled in, so analysis by affected system is not possible"
+Opened outside March to May 2016,481,"The extract is dense for 13 weeks and sparse afterwards, so months cannot be compared"
 Not closed,0,Incidents whose final state is not closed
 Events with an unknown state,5,"State code -100 in the source, loaded as NULL"
 Re-prioritised after logging,368,Final priority differs from first

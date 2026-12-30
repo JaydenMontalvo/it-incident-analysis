@@ -1,0 +1,6 @@
+contact_type,incidents,share_pct,sla_missed_pct
+Phone,24688,99.1,36.5
+Self service,158,0.6,43.7
+Email,59,0.2,66.1
+IVR,9,0.0,0.0
+Direct opening,4,0.0,0.0

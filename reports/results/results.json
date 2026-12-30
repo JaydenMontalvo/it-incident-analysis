@@ -982,7 +982,7 @@
    [
     "2016-03-13",
     2073,
-    1384,
+    1385,
     1717
    ],
    [
@@ -2732,6 +2732,11 @@
     "cmdb_ci almost never filled in, so analysis by affected system is not possible"
    ],
    [
+    "Opened outside March to May 2016",
+    481,
+    "The extract is dense for 13 weeks and sparse afterwards, so months cannot be compared"
+   ],
+   [
     "Not closed",
     0,
     "Incidents whose final state is not closed"
@@ -2750,6 +2755,95 @@
     "Re-categorised after logging",
     1153,
     "Final category differs from first"
+   ]
+  ]
+ },
+ "contact_channel": {
+  "columns": [
+   "contact_type",
+   "incidents",
+   "share_pct",
+   "sla_missed_pct"
+  ],
+  "rows": [
+   [
+    "Phone",
+    24688,
+    99.1,
+    36.5
+   ],
+   [
+    "Self service",
+    158,
+    0.6,
+    43.7
+   ],
+   [
+    "Email",
+    59,
+    0.2,
+    66.1
+   ],
+   [
+    "IVR",
+    9,
+    0.0,
+    0.0
+   ],
+   [
+    "Direct opening",
+    4,
+    0.0,
+    0.0
+   ]
+  ]
+ },
+ "sla_miss_breakdown": {
+  "columns": [
+   "handling",
+   "waiting",
+   "incidents",
+   "share_of_incidents_pct",
+   "sla_missed",
+   "sla_missed_pct",
+   "share_of_misses_pct"
+  ],
+  "rows": [
+   [
+    "Reassigned",
+    "No wait on caller",
+    7699,
+    30.9,
+    3431,
+    44.6,
+    37.6
+   ],
+   [
+    "Reassigned",
+    "Waited on caller",
+    3670,
+    14.7,
+    2756,
+    75.1,
+    30.2
+   ],
+   [
+    "Not reassigned",
+    "No wait on caller",
+    11748,
+    47.1,
+    1815,
+    15.4,
+    19.9
+   ],
+   [
+    "Not reassigned",
+    "Waited on caller",
+    1801,
+    7.2,
+    1113,
+    61.8,
+    12.2
    ]
   ]
  }
