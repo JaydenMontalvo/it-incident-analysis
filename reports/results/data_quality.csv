@@ -1,0 +1,14 @@
+check_name,affected,note
+Incidents,24918,Total rows in incidents
+Events,141712,Total rows in incident_events
+No resolution time,1556,resolved_at missing; left out of resolution-time figures
+Resolved before opened,0,Negative resolution time
+Closed before resolved,0,closed_at earlier than resolved_at
+No assignment group,2157,Left out of the group comparison
+No symptom,5839,Left out of the recurring-issue analysis
+No category,7,Left out of the category Pareto
+No configuration item,24864,"cmdb_ci almost never filled in, so analysis by affected system is not possible"
+Not closed,0,Incidents whose final state is not closed
+Events with an unknown state,5,"State code -100 in the source, loaded as NULL"
+Re-prioritised after logging,368,Final priority differs from first
+Re-categorised after logging,1153,Final category differs from first

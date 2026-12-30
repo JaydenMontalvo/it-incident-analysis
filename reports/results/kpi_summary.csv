@@ -1,0 +1,2 @@
+incidents,first_opened,last_opened,median_resolve_hours,p90_resolve_hours,mean_resolve_hours,sla_met_pct,reopened_pct,reassigned_pct,bounced_pct,first_touch_pct,recategorised_pct,knowledge_used_pct,problem_linked_pct
+24918,2016-02-29,2017-02-16,22.1,381.6,178.2,63.4,1.1,45.6,20.6,54.1,4.6,14.3,1.5

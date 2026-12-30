@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+
+# rebuilt from the zip by `incidents build`
+data/raw/extracted/
+data/incidents.db
