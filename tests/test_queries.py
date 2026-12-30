@@ -139,6 +139,62 @@ def test_data_quality_counts(results_for):
     assert checks["Resolved before opened"] == 0
 
 
+@pytest.mark.parametrize(
+    ("hours", "expected"),
+    [([7], 7.0), ([1, 2], 2.0), ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 9.0), (list(range(1, 22)), 19.0)],
+)
+def test_ninetieth_percentile_is_the_value_at_rank_ceil_of_nine_tenths_n(
+    results_for, hours, expected
+):
+    data = [incident(f"INC{i}", "2016-03-07 09:00", h) for i, h in enumerate(hours)]
+    assert results_for(*data)["kpi_summary"][0]["p90_resolve_hours"] == expected
+
+
+def test_events_with_the_same_timestamp_are_ordered_by_update_counter(make_db):
+    first, last = incident("INC1", "2016-03-07 09:00", 2, priority="1 - Critical")
+    same_time = first["sys_updated_at"]
+    # Three updates in the same minute; only the counter says which came last.
+    events = [
+        {**last, "sys_updated_at": same_time, "sys_mod_count": 2},
+        {**first, "sys_mod_count": 0, "priority": "3 - Moderate"},
+        {**first, "sys_mod_count": 1, "priority": "2 - High"},
+    ]
+    row = dict(make_db(events).execute("SELECT * FROM incidents").fetchone())
+    assert row["first_priority"] == "3 - Moderate" and row["priority"] == "1 - Critical"
+    assert row["event_count"] == 3
+
+
+def test_sla_flag_check_finds_the_update_on_which_the_flag_changed(make_db):
+    from incident_analysis.analysis import records, run_queries
+
+    def history(number, flips_on):
+        first, last = incident(number, "2016-04-04 09:00", 2, made_sla=0)
+        resolved = {**first, "incident_state": "Resolved", "sys_mod_count": 1,
+                    "sys_updated_at": "2016-04-04 11:00:00",
+                    "made_sla": 0 if flips_on == "Resolved" else 1}  # fmt: skip
+        return [first, resolved, last]
+
+    db = make_db(history("INC1", "Closed"), history("INC2", "Closed"), history("INC3", "Resolved"))
+    check = records(run_queries(db)["sla_flag_check"])[0]
+    assert check["check_name"] == "Flag turns to missed on the closing update"
+    assert (check["incidents"], check["matching"]) == (3, 2)
+
+
+def test_handling_paths_count_slow_incidents(results_for):
+    rows = results_for(
+        incident("INC1", "2016-03-07 09:00", 2),
+        incident("INC2", "2016-03-07 09:00", 30),
+        incident("INC3", "2016-03-07 09:00", 50, reassignment_count=2),
+        incident("INC4", "2016-03-07 09:00", 24, reassignment_count=1),
+        incident("INC5", "2016-03-07 09:00", None, reassignment_count=1),
+    )["handling_paths"]
+    by_path = {r["handling"]: r for r in rows}
+    # Exactly 24 hours counts as within a day; the unresolved incident is left out.
+    assert by_path["Reassigned"]["incidents"] == 2 and by_path["Reassigned"]["slow_incidents"] == 1
+    assert by_path["Not reassigned"]["resolved_within_24h_pct"] == 50.0
+    assert sum(r["share_of_slow_pct"] for r in rows) == 100.0
+
+
 class TestRealData:
     """Invariants that must hold across the query results on the real dataset."""
 
@@ -150,6 +206,7 @@ class TestRealData:
         assert sum(r["incidents"] for r in real["arrival_heatmap"]) == total
         assert sum(r["incidents"] for r in real["waiting_on_user"]) == total
         assert sum(r["incidents"] for r in real["contact_channel"]) == total
+        assert sum(r["opened"] for r in real["weekly_resolution"]) <= total
         assert sum(r["opened"] for r in real["monthly_trend"]) == total
         assert sum(r["opened"] for r in real["weekly_backlog"]) == total
 
@@ -171,6 +228,12 @@ class TestRealData:
         by_bucket = sum(r["sla_missed"] for r in real["reassignment_cost"])
         by_priority = sum(r["incidents"] - r["sla_met"] for r in real["sla_by_priority"])
         assert by_bucket == by_priority == 9115
+
+    def test_slow_incidents_agree_between_queries(self, real):
+        by_path = sum(r["slow_incidents"] for r in real["handling_paths"])
+        by_category = sum(r["over_24h"] for r in real["category_pareto"])
+        # The Pareto leaves out the 7 incidents with no category.
+        assert 0 <= by_path - by_category <= 7
 
     def test_percentiles_are_ordered(self, real):
         kpi = real["kpi_summary"][0]
