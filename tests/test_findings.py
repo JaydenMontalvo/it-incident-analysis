@@ -237,6 +237,7 @@ def test_data_quality_table(real, text):
     for name, label in [
         ("No configuration item", "No configuration item recorded"),
         ("No symptom", "No symptom recorded"),
+        ("Symptom is the catch-all code", "Symptom is the catch-all code"),
         ("No assignment group", "No assignment group"),
         ("No resolution time", "No resolution time"),
         ("Opened outside March to May 2016", "Opened outside March to May 2016"),

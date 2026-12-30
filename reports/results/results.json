@@ -3213,7 +3213,12 @@
    [
     "No symptom",
     5839,
-    "Left out of the recurring-issue analysis"
+    "Shown as (not recorded) in the repeat-issue analysis"
+   ],
+   [
+    "Symptom is the catch-all code",
+    9256,
+    "The most common symptom code, used across dozens of categories like \"other\""
    ],
    [
     "No category",
@@ -3233,7 +3238,7 @@
    [
     "Incident number below INC0000100",
     30,
-    "Numbering starts near zero on the first day, so the log begins at system go-live"
+    "Numbering starts near zero on the first day, which suggests the log begins at go-live"
    ],
    [
     "Not closed",

@@ -19,8 +19,16 @@ UNION ALL
 SELECT 'No assignment group', COUNT(*), 'Left out of the group comparison'
 FROM incidents WHERE assignment_group IS NULL
 UNION ALL
-SELECT 'No symptom', COUNT(*), 'Left out of the recurring-issue analysis'
+SELECT 'No symptom', COUNT(*), 'Shown as (not recorded) in the repeat-issue analysis'
 FROM incidents WHERE symptom IS NULL
+UNION ALL
+SELECT 'Symptom is the catch-all code', COUNT(*),
+       'The most common symptom code, used across dozens of categories like "other"'
+FROM incidents
+WHERE symptom = (
+    SELECT symptom FROM incidents WHERE symptom IS NOT NULL
+    GROUP BY symptom ORDER BY COUNT(*) DESC LIMIT 1
+)
 UNION ALL
 SELECT 'No category', COUNT(*), 'Left out of the category Pareto'
 FROM incidents WHERE category IS NULL
@@ -34,7 +42,7 @@ SELECT 'Opened outside March to May 2016', COUNT(*),
 FROM incidents WHERE opened_at < '2016-03-01' OR opened_at >= '2016-06-01'
 UNION ALL
 SELECT 'Incident number below INC0000100', COUNT(*),
-       'Numbering starts near zero on the first day, so the log begins at system go-live'
+       'Numbering starts near zero on the first day, which suggests the log begins at go-live'
 FROM incidents WHERE number < 'INC0000100'
 UNION ALL
 SELECT 'Not closed', COUNT(*), 'Incidents whose final state is not closed'
